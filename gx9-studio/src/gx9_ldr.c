@@ -3082,7 +3082,10 @@ static void gx9_close_float_cleanly(void)
     g_flt_hold_kw = 0u;
     gx9_float_clear_card_osd();
     gx9_paint_dirty(DIRTY_NONE);
-    if (g_cfg_dirty) gx9_save_cfg_path(CFG_PATH_SD);
+    /* Don't block on a synchronous SD write here (half-press shutter right after
+     * closing the card should stay responsive): hand pending cfg/recipe edits to
+     * the ~800 ms debounced background autosave (40 ticks in plain Live View). */
+    if (g_cfg_dirty) g_cfg_wait_ticks = 0u;
 }
 
 /* Full-screen touch dispatcher (st: 1=press, 3=move/drag, 2=release) — covers all 8 pages! */
